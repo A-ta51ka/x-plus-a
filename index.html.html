@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>x+a</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans JP', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-[#e9eef4] text-[#1e293b] font-sans min-h-screen antialiased selection:bg-[#1d9bf0] selection:text-white">
+
+  <div class="max-w-[720px] mx-auto px-4 py-5 sm:px-6 sm:py-7">
+
+    <!-- ==================== メイン・ヘルプ共通シェル ==================== -->
+    <div id="shellView">
+
+      <!-- ==================== メイン一覧ビュー ==================== -->
+      <div id="mainView">
+        <!-- ヘッダー -->
+        <header class="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-[#d2dae4]">
+          <!-- 左側: タイトル "x+a" + 起動モードバッジ -->
+          <div class="flex items-center gap-2.5 min-w-0">
+            <h1 class="text-2xl font-bold tracking-tight text-[#0f172a] leading-none">x+a</h1>
+            <span
+              id="modeBadge"
+              aria-live="polite"
+              class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-[#1d9bf0]/12 text-[#0c7abf] border border-[#1d9bf0]/30 whitespace-nowrap"
+            >
+              PC
+            </span>
+          </div>
+
+          <!-- 右側コントロール: 言語切替 (EN/JA), + 新規ペア追加, 36x36px "?" ヘルプボタン -->
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              id="toggleLangBtn"
+              aria-label="Switch language"
+              class="h-9 px-3 rounded-full text-xs font-bold tracking-wide bg-[#f7f9fc] hover:bg-[#eef2f7] text-[#1e293b] border border-[#cfd8e3] transition-colors cursor-pointer"
+            >
+              EN
+            </button>
+
+            <button
+              type="button"
+              id="toggleFormBtn"
+              class="h-9 px-3.5 sm:px-4 rounded-full text-xs sm:text-sm font-bold bg-[#f7f9fc] hover:bg-[#eef2f7] text-[#1e293b] border border-[#cfd8e3] transition-colors cursor-pointer whitespace-nowrap"
+            >
+              + 新規ペア追加
+            </button>
+
+            <button
+              type="button"
+              id="toggleHelpBtn"
+              aria-label="説明"
+              aria-pressed="false"
+              title="使い方・説明"
+              class="w-9 h-9 rounded-full flex items-center justify-center bg-[#f7f9fc] hover:bg-[#eef2f7] text-[#1e293b] border border-[#cfd8e3] transition-colors cursor-pointer shrink-0"
+            >
+              <span class="text-sm font-bold leading-none">?</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- メインコンテンツ -->
+        <div id="mainContent">
+          <!-- 折りたたみ式 新規追加・編集フォームパネル -->
+          <section
+            id="addPanel"
+            class="hidden bg-[#f7f9fc] border border-[#d2dae4] rounded-2xl p-4 sm:p-5 mb-5 shadow-sm"
+          >
+            <h2 id="formTitle" class="text-base font-bold text-[#0f172a] mb-4">新しいペアを登録</h2>
+
+            <form id="pairForm" class="space-y-4">
+              <input type="hidden" id="editId" value="" />
+
+              <div>
+                <label for="pairName" id="labelPairName" class="block text-xs font-medium text-[#526071] mb-1.5">
+                  セット名 (ショートカットのアイコン名にもなります)
+                </label>
+                <input
+                  type="text"
+                  id="pairName"
+                  placeholder="例: Xリスト+Google"
+                  required
+                  class="w-full h-11 px-3.5 rounded-xl bg-[#edf2f7] border border-[#cbd5e1] focus:border-[#1d9bf0] focus:bg-[#f8fafc] focus:outline-none text-sm text-[#0f172a] placeholder-[#7c8a9b] transition-colors"
+                />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label for="lUrl" id="labelLUrl" class="block text-xs font-medium text-[#526071] mb-1.5">
+                    L (左タブ・ウィンドウ) のURL
+                  </label>
+                  <input
+                    type="url"
+                    id="lUrl"
+                    placeholder="https://x.com/i/lists"
+                    required
+                    class="w-full h-11 px-3.5 rounded-xl bg-[#edf2f7] border border-[#cbd5e1] focus:border-[#1d9bf0] focus:bg-[#f8fafc] focus:outline-none text-sm text-[#0f172a] placeholder-[#7c8a9b] transition-colors"
+                  />
+                </div>
+
+                <div>
+                  <label for="rUrl" id="labelRUrl" class="block text-xs font-medium text-[#526071] mb-1.5">
+                    R (右タブ・ウィンドウ) のURL
+                  </label>
+                  <input
+                    type="url"
+                    id="rUrl"
+                    placeholder="https://www.google.com/"
+                    required
+                    class="w-full h-11 px-3.5 rounded-xl bg-[#edf2f7] border border-[#cbd5e1] focus:border-[#1d9bf0] focus:bg-[#f8fafc] focus:outline-none text-sm text-[#0f172a] placeholder-[#7c8a9b] transition-colors"
+                  />
+                </div>
+              </div>
+
+              <div class="flex items-center justify-end gap-2.5 pt-1">
+                <button
+                  type="button"
+                  id="cancelFormBtn"
+                  class="h-10 px-4 rounded-full text-xs sm:text-sm font-bold text-[#334155] border border-[#cbd5e1] hover:bg-[#e2e8f0]/60 transition-colors cursor-pointer"
+                >
+                  キャンセル
+                </button>
+                <button
+                  type="submit"
+                  id="saveFormBtn"
+                  class="h-10 px-5 rounded-full text-xs sm:text-sm font-bold bg-[#1d9bf0] hover:bg-[#1a8cd8] text-white transition-colors cursor-pointer"
+                >
+                  保存する
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <!-- カード一覧コンテナ -->
+          <main id="cardList" class="space-y-3.5"></main>
+        </div>
+      </div>
+
+      <!-- ==================== ヘルプ・説明ビュー (単独表示) ==================== -->
+      <section id="helpView" class="hidden space-y-4" aria-label="使い方・説明"></section>
+
+    </div>
+
+    <!-- ==================== 個別ショートカット専用ビュー (単独表示) ==================== -->
+    <section id="shortcutView" class="hidden space-y-4" aria-label="個別ショートカット作成">
+      <div class="flex items-center justify-between gap-3 pb-3 border-b border-[#d2dae4]">
+        <h2 id="scHeading" class="text-lg sm:text-xl font-bold text-[#0f172a]">個別ショートカット作成</h2>
+        <button
+          type="button"
+          id="backToListBtn"
+          aria-label="一覧へ戻る"
+          title="一覧へ戻る"
+          class="w-9 h-9 rounded-full flex items-center justify-center bg-[#f7f9fc] hover:bg-[#eef2f7] text-[#1e293b] border border-[#cfd8e3] transition-colors cursor-pointer shrink-0"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <!-- ショートカット登録ガイドバナー -->
+      <div
+        id="pinGuideBanner"
+        class="hidden bg-[#10b981]/12 border border-[#10b981]/35 rounded-2xl p-4 text-xs sm:text-sm text-[#065f46] leading-relaxed"
+      ></div>
+
+      <!-- ショートカット情報カード -->
+      <div class="bg-[#f7f9fc] border border-[#d2dae4] rounded-2xl p-5 sm:p-6 space-y-5 shadow-sm">
+        <div id="scTitleDisplay" class="text-xl sm:text-2xl font-bold text-center text-[#0f172a] break-words">
+          x+a
+        </div>
+
+        <div class="bg-[#edf2f7] border border-[#d8e0ea] rounded-xl p-3.5 space-y-2.5 text-xs sm:text-sm">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="inline-flex items-center justify-center min-w-[24px] h-6 px-1.5 rounded-md bg-[#1e293b] text-white text-xs font-bold shrink-0">
+              L
+            </span>
+            <span id="scLUrl" class="text-[#475569] truncate"></span>
+          </div>
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="inline-flex items-center justify-center min-w-[24px] h-6 px-1.5 rounded-md bg-[#1d9bf0] text-white text-xs font-bold shrink-0">
+              R
+            </span>
+            <span id="scRUrl" class="text-[#475569] truncate"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- カスタム削除確認モーダル -->
+  <div
+    id="confirmModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="confirmModalTitle"
+    class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4"
+  >
+    <div class="bg-[#f7f9fc] border border-[#d2dae4] rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
+      <h3 id="confirmModalTitle" class="text-base font-bold text-[#0f172a]">ペアの削除</h3>
+      <p id="confirmModalDesc" class="text-xs sm:text-sm text-[#526071] leading-relaxed">
+        このペアを削除してもよろしいですか？
+      </p>
+      <div class="flex items-center justify-end gap-2">
+        <button
+          type="button"
+          id="confirmCancelBtn"
+          class="h-10 px-4 rounded-full text-xs sm:text-sm font-bold text-[#334155] border border-[#cbd5e1] hover:bg-[#e2e8f0]/60 transition-colors cursor-pointer"
+        >
+          キャンセル
+        </button>
+        <button
+          type="button"
+          id="confirmOkBtn"
+          class="h-10 px-4 rounded-full text-xs sm:text-sm font-bold bg-[#dc2626] hover:bg-[#b91c1c] text-white transition-colors cursor-pointer"
+        >
+          削除する
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 translate-y-24 opacity-0 bg-[#1e293b] text-white border border-[#334155] px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-medium z-50 transition-all duration-300 pointer-events-none max-w-[92vw] text-center"
+  ></div>
+
+  <script>
+    /**
+     * ストレージキーおよび初期プリセット3件の定義
+     */
+    const STORAGE_KEY = 'x_plus_a_pairs_v2';
+    const LANG_STORAGE_KEY = 'x_plus_a_lang_v1';
+    const SKIP_AUTOLAUNCH_KEY = 'xplusa_skip_autolaunch_once';
+
+    const DEFAULT_PAIRS = [
+      {
+        id: 'preset-1',
+        name: 'Xリスト+Google',
+        lUrl: 'https://x.com/i/lists',
+        rUrl: 'https://www.google.com/',
+      },
+      {
+        id: 'preset-2',
+        name: 'Googleカレンダー+デジタル時計',
+        lUrl: 'https://calendar.google.com/',
+        rUrl: 'https://a-ta51ka.github.io/digital-clock/',
+      },
+      {
+        id: 'preset-3',
+        name: 'YouTube+Twitch',
+        lUrl: 'https://www.youtube.com/',
+        rUrl: 'https://www.twitch.tv/',
+      },
+    ];
+
+    /**
+     * 日本語 (ja) / 英語 (en) UI辞書
+     */
+    const I18N = {
+      ja: {
+        modeDesktop: 'PC',
+        modeMobile: 'スマホ・タブレット',
+        langBtnLabel: 'EN',
+        langBtnTitle: 'Switch to English',
+        addPair: '+ 新規ペア追加',
+        helpBtnAria: '説明',
+        helpBtnTitle: '使い方・説明',
+        formNewTitle: '新しいペアを登録',
+        formEditTitle: 'ペアを編集',
+        labelPairName: 'セット名 (ショートカットのアイコン名にもなります)',
+        placeholderPairName: '例: Xリスト+Google',
+        labelLUrl: 'L (左タブ・ウィンドウ) のURL',
+        labelRUrl: 'R (右タブ・ウィンドウ) のURL',
+        cancel: 'キャンセル',
+        save: '保存する',
+        launch: '起動',
+        shortcutIconTitle: '個別ショートカット作成',
+        edit: '編集',
+        delete: '削除',
+        emptyList: '登録されたペアがありません。「+ 新規ペア追加」または「初期プリセット」から追加してください。',
+        restorePresets: '初期プリセット',
+        shortcutHeading: '個別ショートカット作成',
+        backToList: '一覧へ戻る',
+        backToLauncher: 'ランチャーに戻る',
+        toastAdded: (name) => `「${name}」を追加しました`,
+        toastUpdated: (name) => `「${name}」を更新しました`,
+        toastDeleted: (name) => `「${name}」を削除しました`,
+        toastRestored: '初期プリセットを追加しました',
+        toastPopupBlocked: '⚠️ ポップアップがブロックされました。アドレスバー付近から「常に許可」を選択してください。',
+        toastLaunchError: '⚠️ 起動に失敗しました。ブラウザのポップアップ設定をご確認ください。',
+        modalDeleteTitle: 'ペアの削除',
+        modalDeleteDesc: (name) => `「${name}」を削除してもよろしいですか？`,
+        modalDeleteConfirm: '削除する',
+        pinGuideHtml: 'このペア専用のURLがアドレスバーに表示されています。',
+        helpHeading: '使い方・説明',
+        helpSections: [
+          {
+            num: '1',
+            title: '起動モード表示',
+            items: [
+              'アプリ名「<strong>x+a</strong>」の右に表示されてるバッジは、端末の種類や画面幅 (768px基準) から自動判定された<strong>現在の起動モード</strong>を表します。',
+              '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#1d9bf0]/12 text-[#0c7abf] border border-[#1d9bf0]/30 whitespace-nowrap align-middle">PC</span> と表示されてる場合は、画面の左半分に <strong>L</strong>、右半分に <strong>R</strong> のウィンドウを自動で並べて起動します (左側の L にフォーカスが当たります)。',
+              '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#1d9bf0]/12 text-[#0c7abf] border border-[#1d9bf0]/30 whitespace-nowrap align-middle">スマホ・タブレット</span> と表示されてる場合は、同じブラウザ内で新規タブを2つ開き、現在のタブの右側に <strong>[L] → [R]</strong> の順番で起動します。',
+            ],
+          },
+          {
+            num: '2',
+            title: '個別ショートカットの作成手順 (Chrome)',
+            items: [
+              '各カード下部の <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-[#edf2f7] text-[#1e293b] border border-[#cbd5e1] align-middle mx-0.5" aria-label="ショートカットアイコン"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></span> をタップすると、そのペア専用のショートカット登録画面に切り替わります。',
+              'ショートカット登録画面を開いたままChromeのメニューからPC は<strong>「キャスト、保存、共有 → ショートカットを作成」</strong>スマホは<strong>「ホーム画面に追加」</strong>を選択してください。',
+              '作成したアプリアイコンをタップすると、L と R の2サイトが自動で同時に起動します。',
+            ],
+          },
+          {
+            num: '3',
+            title: '初回起動時のポップアップ許可設定',
+            paragraph:
+              '1回の操作で2つのサイトを同時に開くため、初回起動時のみブラウザのアドレスバー付近に「ポップアップがブロックされました」と表示されることがあります。通知から<strong>「常に許可 (常に表示)」</strong>を選択すると、ブロックされず瞬時に2サイトが開きます。',
+          },
+        ],
+      },
+      en: {
+        modeDesktop: 'PC',
+        modeMobile: 'Mobile / Tablet',
+        langBtnLabel: 'JA',
+        langBtnTitle: '日本語に切り替え',
+        addPair: '+ Add Pair',
+        helpBtnAria: 'Help & Guide',
+        helpBtnTitle: 'Help & Guide',
+        formNewTitle: 'Register New Pair',
+        formEditTitle: 'Edit Pair',
+        labelPairName: 'Pair Name (also used as shortcut icon name)',
+        placeholderPairName: 'e.g. X Lists+Google',
+        labelLUrl: 'L (Left Tab / Window) URL',
+        labelRUrl: 'R (Right Tab / Window) URL',
+        cancel: 'Cancel',
+        save: 'Save',
+        launch: 'Launch',
+        shortcutIconTitle: 'Create Individual Shortcut',
+        edit: 'Edit',
+        delete: 'Delete',
+        emptyList: 'No pairs saved yet. Click "+ Add Pair" or "Initial Presets" to get started.',
+        restorePresets: 'Initial Presets',
+        shortcutHeading: 'Create Individual Shortcut',
+        backToList: 'Back to List',
+        backToLauncher: 'Back to Launcher',
+        toastAdded: (name) => `Added "${name}"`,
+        toastUpdated: (name) => `Updated "${name}"`,
+        toastDeleted: (name) => `Deleted "${name}"`,
+        toastRestored: 'Added initial presets',
+        toastPopupBlocked: '⚠️ Popup was blocked. Please choose "Always allow" near the address bar.',
+        toastLaunchError: '⚠️ Failed to launch. Please check your browser popup settings.',
+        modalDeleteTitle: 'Delete Pair',
+        modalDeleteDesc: (name) => `Are you sure you want to delete "${name}"?`,
+        modalDeleteConfirm: 'Delete',
+        pinGuideHtml: 'The dedicated URL for this pair is shown in the address bar.',
+        helpHeading: 'Help & Guide',
+        helpSections: [
+          {
+            num: '1',
+            title: 'Launch Mode Badge',
+            items: [
+              'The badge to the right of the app name "<strong>x+a</strong>" indicates the <strong>active launch mode</strong>, automatically detected from your device type and screen width (768px threshold).',
+              'When <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#1d9bf0]/12 text-[#0c7abf] border border-[#1d9bf0]/30 whitespace-nowrap align-middle">PC</span> is displayed, it automatically opens two side-by-side windows—<strong>L</strong> on the left half of the screen and <strong>R</strong> on the right half, keeping focus on L.',
+              'When <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#1d9bf0]/12 text-[#0c7abf] border border-[#1d9bf0]/30 whitespace-nowrap align-middle">Mobile / Tablet</span> is displayed, it opens two new browser tabs in <strong>[Current] → [L] → [R]</strong> order.',
+            ],
+          },
+          {
+            num: '2',
+            title: 'How to Create Individual Shortcuts (Chrome)',
+            items: [
+              'Tap the <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-[#edf2f7] text-[#1e293b] border border-[#cbd5e1] align-middle mx-0.5" aria-label="shortcut icon"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></span> icon on any card to open its dedicated shortcut registration screen.',
+              'While on that shortcut registration screen, open Chrome\'s menu and choose <strong>"Cast, save, and share → Create shortcut"</strong> on PC or <strong>"Add to Home screen"</strong> on Mobile.',
+              'Tapping the saved shortcut icon will automatically launch both L and R simultaneously.',
+            ],
+          },
+          {
+            num: '3',
+            title: 'Popup Permission Setup',
+            paragraph:
+              'Because two pages open from a single tap, your browser may block the second window on first use. Select <strong>"Always allow"</strong> from the address bar notification so launches open both sites seamlessly.',
+          },
+        ],
+      },
+    };
+
+    /**
+     * アプリケーション状態とサンドボックス安全ストレージ
+     */
+    let pairs = [];
+    let currentLang = 'ja';
+    let isHelpOpen = false;
+    let activeShortcut = null;
+    let inMemorySkipAutoLaunch = false;
+    let pendingDeleteId = null;
+    let toastTimer = null;
+
+    function safeGetStorage(type, key) {
+      try {
+        const store = type === 'session' ? window.sessionStorage : window.localStorage;
+        return store ? store.getItem(key) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function safeSetStorage(type, key, val) {
+      try {
+        const store = type === 'session' ? window.sessionStorage : window.localStorage;
+        if (store) store.setItem(key, val);
+      } catch (e) {
+        // サンドボックス環境等での例外を回避
+      }
+    }
+
+    function safeRemoveStorage(type, key) {
+      try {
+        const store = type === 'session' ? window.sessionStorage : window.localStorage;
+        if (store) store.removeItem(key);
+      } catch (e) {
+        // サンドボックス環境等での例外を回避
+      }
+    }
+
+    /**
+     * 状態の読み込み・保存
+     */
+    function loadState() {
+      const savedLang = safeGetStorage('local', LANG_STORAGE_KEY);
+      if (savedLang === 'en' || savedLang === 'ja') {
+        currentLang = savedLang;
+      }
+
+      const rawPairs = safeGetStorage('local', STORAGE_KEY);
+      if (rawPairs) {
+        try {
+          const parsed = JSON.parse(rawPairs);
+          if (Array.isArray(parsed)) {
+            pairs = parsed
+              .filter((item) => item && typeof item === 'object')
+              .map((item, idx) => ({
+                id: String(item.id || `pair-${Date.now()}-${idx}`),
+                name: typeof item.name === 'string' && item.name.trim() ? item.name.trim() : 'x+a',
+                lUrl: item.lUrl || 'https://x.com/i/lists',
+                rUrl: item.rUrl || 'https://www.google.com/',
+              }));
+            return;
+          }
+        } catch (e) {
+          // JSONパース失敗時は初期プリセットへフォールバック
+        }
+      }
+
+      pairs = DEFAULT_PAIRS.map((p) => ({ ...p }));
+      savePairs();
+    }
+
+    function savePairs() {
+      safeSetStorage('local', STORAGE_KEY, JSON.stringify(pairs));
+    }
+
+    /**
+     * デバイス種別・起動モード判定 (768px基準)
+     */
+    function isMobileDevice() {
+      return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth < 768;
+    }
+
+    function updateModeBadge() {
+      const t = I18N[currentLang];
+      const badge = document.getElementById('modeBadge');
+      if (badge) {
+        badge.textContent = isMobileDevice() ? t.modeMobile : t.modeDesktop;
+      }
+    }
+
+    /**
+     * トースト通知表示
+     */
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('translate-y-24', 'opacity-0');
+      }, 3200);
+    }
+
+    /**
+     * Lを左側、Rを右側に開く同時起動制御
+     */
+    function launchPair(lUrl, rUrl) {
+      const t = I18N[currentLang];
+      const useSplit = !isMobileDevice();
+
+      let winR = null;
+      let winL = null;
+
+      try {
+        if (useSplit) {
+          const availW = window.screen.availWidth || 1280;
+          const availH = window.screen.availHeight || 800;
+          const availLeft = typeof window.screen.availLeft === 'number' ? window.screen.availLeft : 0;
+          const availTop = typeof window.screen.availTop === 'number' ? window.screen.availTop : 0;
+          const halfW = Math.floor(availW / 2);
+
+          const rightFeatures = `width=${halfW},height=${availH},left=${availLeft + halfW},top=${availTop},menubar=no,toolbar=yes,location=yes,resizable=yes,scrollbars=yes`;
+          const leftFeatures = `width=${halfW},height=${availH},left=${availLeft},top=${availTop},menubar=no,toolbar=yes,location=yes,resizable=yes,scrollbars=yes`;
+
+          winR = window.open(rUrl, 'xplusa_right', rightFeatures);
+          winL = window.open(lUrl, 'xplusa_left', leftFeatures);
+          if (winL && typeof winL.focus === 'function') {
+            winL.focus();
+          }
+        } else {
+          winR = window.open(rUrl, '_blank');
+          winL = window.open(lUrl, '_blank');
+          if (winL && typeof winL.focus === 'function') {
+            winL.focus();
+          }
+        }
+
+        if (!winR || winR.closed || !winL || winL.closed) {
+          showToast(t.toastPopupBlocked);
+        }
+      } catch (e) {
+        showToast(t.toastLaunchError);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+      }[m]));
+    }
+
+    function normalizeUrl(raw) {
+      const trimmed = raw.trim();
+      if (!trimmed) return '';
+      if (!/^https?:\/\//i.test(trimmed)) {
+        return 'https://' + trimmed;
+      }
+      return trimmed;
+    }
+
+    /**
+     * カード一覧の描画
+     */
+    function renderList() {
+      const t = I18N[currentLang];
+      const listEl = document.getElementById('cardList');
+      if (!listEl) return;
+      listEl.innerHTML = '';
+
+      if (pairs.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-[#f7f9fc] border border-[#d2dae4] rounded-2xl p-8 text-center space-y-4">
+            <p class="text-sm text-[#526071]">${escapeHtml(t.emptyList)}</p>
+            <button
+              type="button"
+              data-action="restore-presets"
+              class="h-10 px-5 rounded-full text-xs sm:text-sm font-bold bg-[#1d9bf0] hover:bg-[#1a8cd8] text-white transition-colors cursor-pointer"
+            >
+              ${escapeHtml(t.restorePresets)}
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      pairs.forEach((item) => {
+        const card = document.createElement('article');
+        card.className = 'bg-[#f7f9fc] border border-[#d2dae4] hover:border-[#b8c4d2] rounded-2xl p-4 sm:p-5 space-y-3.5 transition-colors shadow-2xs';
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-base sm:text-lg font-bold text-[#0f172a] break-words leading-snug">
+              ${escapeHtml(item.name)}
+            </h2>
+          </div>
+
+          <div class="bg-[#edf2f7] border border-[#d8e0ea] rounded-xl p-3 space-y-2 text-xs sm:text-sm">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="inline-flex items-center justify-center min-w-[24px] h-6 px-1.5 rounded-md bg-[#1e293b] text-white text-xs font-bold shrink-0">
+                L
+              </span>
+              <span class="text-[#475569] truncate" title="${escapeHtml(item.lUrl)}">
+                ${escapeHtml(item.lUrl)}
+              </span>
+            </div>
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="inline-flex items-center justify-center min-w-[24px] h-6 px-1.5 rounded-md bg-[#1d9bf0] text-white text-xs font-bold shrink-0">
+                R
+              </span>
+              <span class="text-[#475569] truncate" title="${escapeHtml(item.rUrl)}">
+                ${escapeHtml(item.rUrl)}
+              </span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-end gap-2 pt-0.5">
+            <button
+              type="button"
+              data-action="launch"
+              data-id="${escapeHtml(item.id)}"
+              class="h-10 px-5 rounded-full bg-[#1d9bf0] hover:bg-[#1a8cd8] active:scale-[0.99] text-white font-bold text-xs sm:text-sm transition-all cursor-pointer"
+            >
+              ${escapeHtml(t.launch)}
+            </button>
+
+            <button
+              type="button"
+              data-action="shortcut"
+              data-id="${escapeHtml(item.id)}"
+              aria-label="${escapeHtml(t.shortcutIconTitle)}"
+              title="${escapeHtml(t.shortcutIconTitle)}"
+              class="w-10 h-10 rounded-full flex items-center justify-center bg-[#edf2f7] hover:bg-[#e2e8f0] text-[#1e293b] border border-[#cbd5e1] transition-colors cursor-pointer shrink-0"
+            >
+              <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <line x1="10" y1="14" x2="21" y2="3"></line>
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              data-action="edit"
+              data-id="${escapeHtml(item.id)}"
+              class="h-10 px-4 rounded-full text-xs sm:text-sm font-bold text-[#334155] border border-[#cbd5e1] hover:bg-[#e2e8f0]/60 transition-colors cursor-pointer"
+            >
+              ${escapeHtml(t.edit)}
+            </button>
+
+            <button
+              type="button"
+              data-action="delete"
+              data-id="${escapeHtml(item.id)}"
+              class="h-10 px-4 rounded-full text-xs sm:text-sm font-bold text-[#dc2626] border border-[#dc2626]/35 hover:bg-[#dc2626]/10 transition-colors cursor-pointer"
+            >
+              ${escapeHtml(t.delete)}
+            </button>
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+    }
+
+    /**
+     * ヘルプ・説明ビューの描画 (戻るアイコンのみ + 説明3項目)
+     */
+    function renderHelp() {
+      const t = I18N[currentLang];
+      const helpEl = document.getElementById('helpView');
+      if (!helpEl) return;
+
+      const sectionsHtml = t.helpSections
+        .map((sec) => {
+          const bodyHtml = sec.items
+            ? `<ul class="space-y-2 text-xs sm:text-sm text-[#334155] list-disc pl-5 leading-relaxed">
+                ${sec.items.map((line) => `<li>${line}</li>`).join('')}
+               </ul>`
+            : `<p class="text-xs sm:text-sm text-[#334155] leading-relaxed">${sec.paragraph}</p>`;
+
+          return `
+            <div class="bg-[#f7f9fc] border border-[#d2dae4] rounded-2xl p-4 sm:p-5 space-y-2.5 shadow-2xs">
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-[#1d9bf0]/12 text-[#0c7abf] border border-[#1d9bf0]/30 text-xs font-bold flex items-center justify-center shrink-0">
+                  ${escapeHtml(sec.num)}
+                </span>
+                <h3 class="text-sm sm:text-base font-bold text-[#0f172a]">${escapeHtml(sec.title)}</h3>
+              </div>
+              ${bodyHtml}
+            </div>
+          `;
+        })
+        .join('');
+
+      helpEl.innerHTML = `
+        <div class="flex items-center justify-between gap-3 pb-3 border-b border-[#d2dae4]">
+          <h2 class="text-lg sm:text-xl font-bold text-[#0f172a]">${escapeHtml(t.helpHeading)}</h2>
+          <button
+            type="button"
+            data-action="close-help"
+            aria-label="${escapeHtml(t.backToLauncher)}"
+            title="${escapeHtml(t.backToLauncher)}"
+            class="w-9 h-9 rounded-full flex items-center justify-center bg-[#f7f9fc] hover:bg-[#eef2f7] text-[#1e293b] border border-[#cfd8e3] transition-colors cursor-pointer shrink-0"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+          </button>
+        </div>
+        <div class="space-y-3.5">${sectionsHtml}</div>
+      `;
+    }
+
+    /**
+     * 言語切替時の静的UIラベル反映
+     */
+    function applyLanguage() {
+      const t = I18N[currentLang];
+      document.documentElement.lang = currentLang;
+
+      const langBtn = document.getElementById('toggleLangBtn');
+      if (langBtn) {
+        langBtn.textContent = t.langBtnLabel;
+        langBtn.title = t.langBtnTitle;
+      }
+
+      const addBtn = document.getElementById('toggleFormBtn');
+      if (addBtn) addBtn.textContent = t.addPair;
+
+      const helpBtn = document.getElementById('toggleHelpBtn');
+      if (helpBtn) {
+        helpBtn.setAttribute('aria-label', t.helpBtnAria);
+        helpBtn.title = t.helpBtnTitle;
+      }
+
+      const editId = document.getElementById('editId').value;
+      document.getElementById('formTitle').textContent = editId ? t.formEditTitle : t.formNewTitle;
+      document.getElementById('labelPairName').textContent = t.labelPairName;
+      document.getElementById('pairName').placeholder = t.placeholderPairName;
+      document.getElementById('labelLUrl').textContent = t.labelLUrl;
+      document.getElementById('labelRUrl').textContent = t.labelRUrl;
+      document.getElementById('cancelFormBtn').textContent = t.cancel;
+      document.getElementById('saveFormBtn').textContent = t.save;
+
+      document.getElementById('scHeading').textContent = t.shortcutHeading;
+      const backBtn = document.getElementById('backToListBtn');
+      if (backBtn) {
+        backBtn.setAttribute('aria-label', t.backToList);
+        backBtn.title = t.backToList;
+      }
+      document.getElementById('pinGuideBanner').innerHTML = t.pinGuideHtml;
+
+      document.getElementById('confirmModalTitle').textContent = t.modalDeleteTitle;
+      document.getElementById('confirmCancelBtn').textContent = t.cancel;
+      document.getElementById('confirmOkBtn').textContent = t.modalDeleteConfirm;
+
+      updateModeBadge();
+      renderList();
+      renderHelp();
+    }
+
+    /**
+     * ヘルプ・説明ビューの表示切替 (開いた時は説明のみ単独表示)
+     */
+    function setHelpOpen(open) {
+      isHelpOpen = Boolean(open);
+      const mainView = document.getElementById('mainView');
+      const helpView = document.getElementById('helpView');
+      const helpBtn = document.getElementById('toggleHelpBtn');
+
+      if (isHelpOpen) {
+        if (mainView) mainView.classList.add('hidden');
+        helpView.classList.remove('hidden');
+        if (helpBtn) {
+          helpBtn.classList.add('border-[#1d9bf0]', 'text-[#0c7abf]', 'bg-[#1d9bf0]/15');
+          helpBtn.setAttribute('aria-pressed', 'true');
+        }
+      } else {
+        helpView.classList.add('hidden');
+        if (mainView) mainView.classList.remove('hidden');
+        if (helpBtn) {
+          helpBtn.classList.remove('border-[#1d9bf0]', 'text-[#0c7abf]', 'bg-[#1d9bf0]/15');
+          helpBtn.setAttribute('aria-pressed', 'false');
+        }
+      }
+    }
+
+    /**
+     * 新規追加・編集フォームを開く / 閉じる
+     */
+    function openForm(item = null) {
+      setHelpOpen(false);
+      const t = I18N[currentLang];
+      const panel = document.getElementById('addPanel');
+      const title = document.getElementById('formTitle');
+      const editId = document.getElementById('editId');
+      const nameInput = document.getElementById('pairName');
+      const lInput = document.getElementById('lUrl');
+      const rInput = document.getElementById('rUrl');
+
+      if (item) {
+        title.textContent = t.formEditTitle;
+        editId.value = item.id;
+        nameInput.value = item.name;
+        lInput.value = item.lUrl;
+        rInput.value = item.rUrl;
+      } else {
+        title.textContent = t.formNewTitle;
+        editId.value = '';
+        nameInput.value = '';
+        lInput.value = 'https://x.com/i/lists';
+        rInput.value = '';
+      }
+
+      panel.classList.remove('hidden');
+      nameInput.focus();
+    }
+
+    function closeForm() {
+      document.getElementById('addPanel').classList.add('hidden');
+      document.getElementById('editId').value = '';
+    }
+
+    /**
+     * URLパラメータおよびインメモリ状態によるルーティング描画
+     */
+    function renderRoute() {
+      const params = new URLSearchParams(window.location.search);
+      const isUrlShortcut = params.get('launch') === '1';
+
+      const shellView = document.getElementById('shellView');
+      const shortcutView = document.getElementById('shortcutView');
+      const pinBanner = document.getElementById('pinGuideBanner');
+
+      if (isUrlShortcut || activeShortcut) {
+        const title = activeShortcut ? activeShortcut.name : (params.get('title') || 'x+a');
+        const lUrl = activeShortcut ? activeShortcut.lUrl : (params.get('l') || 'https://x.com/i/lists');
+        const rUrl = activeShortcut ? activeShortcut.rUrl : (params.get('r') || 'https://www.google.com/');
+
+        document.title = title;
+        shellView.classList.add('hidden');
+        shortcutView.classList.remove('hidden');
+
+        document.getElementById('scTitleDisplay').textContent = title;
+        document.getElementById('scLUrl').textContent = lUrl;
+        document.getElementById('scRUrl').textContent = rUrl;
+
+        const skipOnce =
+          safeGetStorage('session', SKIP_AUTOLAUNCH_KEY) === '1' ||
+          inMemorySkipAutoLaunch;
+
+        if (skipOnce) {
+          safeRemoveStorage('session', SKIP_AUTOLAUNCH_KEY);
+          inMemorySkipAutoLaunch = false;
+          pinBanner.classList.remove('hidden');
+        } else {
+          pinBanner.classList.add('hidden');
+          launchPair(lUrl, rUrl);
+        }
+      } else {
+        document.title = 'x+a';
+        shortcutView.classList.add('hidden');
+        shellView.classList.remove('hidden');
+        setHelpOpen(isHelpOpen);
+      }
+    }
+
+    /**
+     * 削除確認モーダル
+     */
+    function openDeleteModal(item) {
+      const t = I18N[currentLang];
+      pendingDeleteId = item.id;
+      document.getElementById('confirmModalDesc').textContent = t.modalDeleteDesc(item.name);
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteId = null;
+      document.getElementById('confirmModal').classList.add('hidden');
+    }
+
+    /**
+     * 初期化処理
+     */
+    function initApp() {
+      loadState();
+      applyLanguage();
+      renderRoute();
+
+      // 言語切り替え
+      document.getElementById('toggleLangBtn').addEventListener('click', () => {
+        currentLang = currentLang === 'ja' ? 'en' : 'ja';
+        safeSetStorage('local', LANG_STORAGE_KEY, currentLang);
+        applyLanguage();
+      });
+
+      // 新規ペア追加フォーム開閉
+      document.getElementById('toggleFormBtn').addEventListener('click', () => {
+        const panel = document.getElementById('addPanel');
+        if (panel.classList.contains('hidden')) {
+          openForm();
+        } else {
+          closeForm();
+        }
+      });
+
+      document.getElementById('cancelFormBtn').addEventListener('click', closeForm);
+
+      // ヘルプ・説明ビュー開閉
+      document.getElementById('toggleHelpBtn').addEventListener('click', () => {
+        setHelpOpen(!isHelpOpen);
+      });
+
+      document.getElementById('helpView').addEventListener('click', (e) => {
+        if (e.target.closest('button[data-action="close-help"]')) {
+          setHelpOpen(false);
+        }
+      });
+
+      // フォーム保存 (新規登録 & 編集)
+      document.getElementById('pairForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const t = I18N[currentLang];
+        const id = document.getElementById('editId').value;
+        const name = document.getElementById('pairName').value.trim();
+        const lUrl = normalizeUrl(document.getElementById('lUrl').value);
+        const rUrl = normalizeUrl(document.getElementById('rUrl').value);
+
+        if (!name || !lUrl || !rUrl) return;
+
+        if (id) {
+          const idx = pairs.findIndex((p) => p.id === id);
+          if (idx !== -1) {
+            pairs[idx] = { id, name, lUrl, rUrl };
+            showToast(t.toastUpdated(name));
+          }
+        } else {
+          pairs.unshift({
+            id: 'pair-' + Date.now(),
+            name,
+            lUrl,
+            rUrl,
+          });
+          showToast(t.toastAdded(name));
+        }
+
+        savePairs();
+        renderList();
+        closeForm();
+      });
+
+      // カード一覧内のイベント委譲
+      document.getElementById('cardList').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+
+        const action = btn.dataset.action;
+
+        if (action === 'restore-presets') {
+          const now = Date.now();
+          const restored = DEFAULT_PAIRS.map((p, i) => ({
+            ...p,
+            id: `preset-${now}-${i}`,
+          }));
+          pairs = [...restored, ...pairs];
+          savePairs();
+          renderList();
+          showToast(I18N[currentLang].toastRestored);
+          return;
+        }
+
+        const id = btn.dataset.id;
+        const item = pairs.find((p) => p.id === id);
+        if (!item) return;
+
+        if (action === 'launch') {
+          launchPair(item.lUrl, item.rUrl);
+        } else if (action === 'shortcut') {
+          safeSetStorage('session', SKIP_AUTOLAUNCH_KEY, '1');
+          inMemorySkipAutoLaunch = true;
+          activeShortcut = { ...item };
+
+          const q = new URLSearchParams({
+            launch: '1',
+            id: item.id,
+            title: item.name,
+            l: item.lUrl,
+            r: item.rUrl,
+          });
+
+          try {
+            const basePath = window.location.pathname && window.location.pathname !== 'srcdoc'
+              ? window.location.pathname
+              : '/';
+            window.history.pushState({}, '', `${basePath}?${q.toString()}`);
+          } catch (err) {
+            // サンドボックス環境 (about:srcdoc 等) ではインメモリ状態のみで描画を継続
+          }
+          renderRoute();
+        } else if (action === 'edit') {
+          openForm(item);
+        } else if (action === 'delete') {
+          openDeleteModal(item);
+        }
+      });
+
+      // 個別ショートカット画面から一覧へ戻る
+      document.getElementById('backToListBtn').addEventListener('click', () => {
+        activeShortcut = null;
+        try {
+          const basePath = window.location.pathname && window.location.pathname !== 'srcdoc'
+            ? window.location.pathname
+            : '/';
+          window.history.pushState({}, '', basePath);
+        } catch (err) {
+          // サンドボックス環境ではインメモリ状態リセットのみで一覧へ復帰
+        }
+        renderRoute();
+      });
+
+      // 削除確認モーダルボタン
+      document.getElementById('confirmCancelBtn').addEventListener('click', closeDeleteModal);
+      document.getElementById('confirmOkBtn').addEventListener('click', () => {
+        if (pendingDeleteId) {
+          const target = pairs.find((p) => p.id === pendingDeleteId);
+          pairs = pairs.filter((p) => p.id !== pendingDeleteId);
+          savePairs();
+          renderList();
+          if (target) {
+            showToast(I18N[currentLang].toastDeleted(target.name));
+          }
+        }
+        closeDeleteModal();
+      });
+
+      // ブラウザ履歴操作・画面リサイズ監視
+      window.addEventListener('popstate', () => {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('launch') !== '1') {
+          activeShortcut = null;
+        }
+        renderRoute();
+      });
+      window.addEventListener('resize', updateModeBadge);
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
